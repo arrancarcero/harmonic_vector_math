@@ -29,6 +29,7 @@ Ranked by how directly they matched a working method.
 | Mirrors / opposite points | Symmetry of xy = n | Explains the √n cutoff; saves a factor of 4 |
 | Rounding errors as markers | **Hart's one-line method** (2012) | Rounding gap of √2021 ≈ 0.0445 ≈ d²/(2·mean) = 4/90 |
 | Quantizing possibilities / frequencies | **Shor's algorithm** (quantum, polynomial time) | 1/221 repeats every 48 digits; 10²⁴ ≡ (+1, −1) gives factor 13 |
+| Monte Carlo / entropy that "knows when to restart" | **Pollard's rho** (1975), "A Monte Carlo method for factorization", about n^(1/4) steps | 2,000,009,000,009 split in 1,276 steps |
 | Golden ratio | Fibonacci/Lucas sequences, **Williams' p+1 method** | Works only when p+1 has small factors |
 
 ## Key facts that came out of it
@@ -81,19 +82,24 @@ Each rung is about 1,000× bigger. All factors verified prime.
 
 ## Results from `factor_ladder.py`
 
-| n | Trial + wheel | Fermat 4n | Hart |
-|---|---|---|---|
-| 2,021 | 14 | 1 | 1 |
-| 14,189 (7 × 2,027) | 4 | 1,796 | 273 |
-| 2,021,027 | 272 | 169 | 8 |
-| 2,000,312,869 | 8,436 | 5,425 | 8 |
-| 2,000,009,000,009 | 266,670 | 171,573 | 8 |
-| 2,024,359 (337 × 6,007) | 92 | 3,499 | 72 |
-| 1,997,831,029 (12,347 × 161,807) | 3,295 | 84,760 | 3,360 |
+| n | Trial + wheel | Fermat 4n | Hart | Monte Carlo |
+|---|---|---|---|---|
+| 2,021 | 14 | 1 | 1 | 5 |
+| 14,189 (7 × 2,027) | 4 | 1,796 | 273 | 1 |
+| 2,021,027 | 272 | 169 | 8 | 45 |
+| 2,000,312,869 | 8,436 | 5,425 | 8 | 203 |
+| 2,000,009,000,009 | 266,670 | 171,573 | 8 | 1,276 |
+| 2,024,359 (337 × 6,007) | 92 | 3,499 | 72 | 11 |
+| 1,997,831,029 (12,347 × 161,807) | 3,295 | 84,760 | 3,360 | 132 |
 
 Hart's constant 8 steps on the main ladder is an artifact: every rung has
 factors about 2:1 apart, which its multiplier k = 8 fits exactly. Uneven
 ratios make its step count climb too.
+
+Monte Carlo (Pollard's rho) does not depend on the factor ratio. Its steps
+grow like the square root of the smaller factor (about 32, 178, 1,000 on
+the main rungs), so about 5× per rung while n grows 1,000×: fast, but
+still exponential in the digit count.
 
 Run it with:
 

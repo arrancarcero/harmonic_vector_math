@@ -6,7 +6,9 @@ Methods:
   1. trial_wheel  - test divisors up to sqrt(n), skipping with the mod-30 wheel
   2. fermat_4n    - your "doubling twice" walk: find x with x^2 - 4n a perfect square
   3. hart         - Hart's one-line method: round up sqrt(k*n) and use the leftover
-  4. your_method  - empty slot for your own rule (fill it in and rerun)
+  4. monte_carlo  - Pollard's rho, "A Monte Carlo method for factorization" (1975):
+                    a pseudo-random walk x -> x^2 + 1 (mod n) until it loops
+  5. your_method  - empty slot for your own rule (fill it in and rerun)
 
 Run:  python factor_ladder.py
 """
@@ -19,6 +21,8 @@ LADDER = [
     ("2,021,027", 2021027),             # 1009 x 2003
     ("2,000,312,869", 2000312869),      # 31627 x 63247
     ("2,000,009,000,009", 2000009000009),  # 1000003 x 2000003
+    ("2,024,359 (uneven)", 2024359),        # 337 x 6007
+    ("1,997,831,029 (uneven)", 1997831029), # 12347 x 161807
 ]
 
 WHEEL = [1, 7, 11, 13, 17, 19, 23, 29]   # the 8 spots primes can sit on mod 30
@@ -78,6 +82,27 @@ def hart(n, limit=10_000_000):
     return None, None, limit
 
 
+def monte_carlo(n, c=1):
+    """Pollard's rho. The walk x -> x^2 + c (mod n) must eventually loop.
+    A slow and a fast walker (Floyd's cycle check) meet once the loop is
+    found on the hidden mod-p clock, and gcd(x - y, n) exposes p."""
+    if n % 2 == 0:
+        return 2, n // 2, 1
+    x = y = 2
+    d = 1
+    steps = 0
+    while d == 1:
+        x = (x * x + c) % n
+        y = (y * y + c) % n
+        y = (y * y + c) % n
+        steps += 1
+        d = gcd(abs(x - y), n)
+    if d == n:                      # walk looped without splitting: restart
+        a, b, more = monte_carlo(n, c + 1)
+        return a, b, steps + more
+    return d, n // d, steps
+
+
 def your_method(n):
     """Put your own steps here. Return (factor1, factor2, steps).
     Return (None, None, 0) until it's written."""
@@ -87,6 +112,7 @@ def your_method(n):
 METHODS = [("trial + wheel", trial_wheel),
            ("fermat 4n", fermat_4n),
            ("hart", hart),
+           ("monte carlo", monte_carlo),
            ("your method", your_method)]
 
 
